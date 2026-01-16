@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ClefMaster | Music Theory Fluency</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0d0d0f;
+            --bg-surface: #16161a;
+            --bg-elevated: #1e1e24;
+            --bg-hover: #26262e;
+            --accent-gold: #c9a962;
+            --accent-gold-dim: rgba(201, 169, 98, 0.15);
+            --accent-rose: #d4726a;
+            --accent-emerald: #5db075;
+            --text-primary: #f4f4f5;
+            --text-secondary: #94949e;
+            --text-muted: #5c5c66;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-accent: rgba(201, 169, 98, 0.3);
+            --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 40px rgba(201, 169, 98, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'DM Sans', -apple-system, sans-serif;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Subtle gradient background */
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 169, 98, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 100% 100%, rgba(93, 176, 117, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Layout */
+        .app-container {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            background: rgba(13, 13, 15, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #e8d5a3 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(201, 169, 98, 0.3);
+        }
+
+        .logo-icon svg { width: 20px; height: 20px; fill: var(--bg-deep); }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Progress Bar */
+        .progress-track {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--bg-elevated);
+            z-index: 200;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), var(--accent-emerald));
+            width: 0%;
+            transition: width 0.6s var(--ease-out-expo);
+            box-shadow: 0 0 20px var(--accent-gold);
+        }
+
+        /* View Sections */
+        .view-section {
+            display: none;
+            animation: viewEnter 0.6s var(--ease-out-expo);
+        }
+
+        .view-section.active { display: block; }
+
+        @keyframes viewEnter {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard */
+        .dashboard-hero {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+        }
+
+        .dashboard-hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary) 20%, var(--accent-gold) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .module-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            cursor: pointer;
+            transition: all 0.4s var(--ease-out-expo);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent-gold-dim) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-accent);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .module-card:hover::before { opacity: 1; }
+
+        .module-card:active { transform: translateY(-2px) scale(0.99); }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover .card-icon {
+            background: var(--accent-gold-dim);
+            transform: scale(1.05);
+        }
+
+        .card-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-gold);
+            background: var(--accent-gold-dim);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        .card-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .card-arrow {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all 0.3s var(--ease-out-expo);
+        }
+
+        .module-card:hover .card-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-out-expo);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-back {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+        }
+
+        .btn-back:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #dbb978 100%);
+            color: var(--bg-deep);
+            padding: 16px 40px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            box-shadow: 0 4px 20px rgba(201, 169, 98, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(201, 169, 98, 0.4);
+        }
+
+        .btn-note {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 16px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            min-width: 52px;
+        }
+
+        .btn-note:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .btn-key {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-key:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-gold);
+        }
+
+        /* Learn Container */
+        .learn-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+        }
+
+        .mnemonic-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mnemonic-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, var(--accent-gold), var(--accent-emerald));
+        }
+
+        .mnemonic-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-gold);
+            margin-bottom: 0.75rem;
+        }
+
+        .mnemonic-notes {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            margin-bottom: 0.5rem;
+        }
+
+        .mnemonic-phrase {
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .interactive-staff {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            height: 200px;
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .staff-hint {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+            margin: 2rem 0;
+        }
+
+        .tips-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+        }
+
+        .tips-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent-emerald);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-list {
+            list-style: none;
+        }
+
+        .tips-list li {
+            color: var(--text-secondary);
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .tips-list li::before {
+            content: '♪';
+            position: absolute;
+            left: 0;
+            color: var(--accent-gold);
+        }
+
+        .tips-list strong {
+            color: var(--text-primary);
+        }
+
+        /* Quiz Interface */
+        .quiz-container {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1rem 2rem;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            line-height: 1;
+        }
+
+        .stat-value.timer { color: var(--accent-rose); }
+        .stat-value.streak { color: var(--accent-emerald); }
+
+        .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .staff-display {
+            width: 100%;
+            height: 240px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-text {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-text.correct { color: var(--accent-emerald); }
+        .feedback-text.wrong { color: var(--accent-rose); }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        .key-input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* SVG Staff Styles */
+        svg { width: 100%; height: 100%; }
+        .staff-line { stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; }
+        .ledger-line { stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; }
+        .note-head { 
+            fill: var(--text-primary); 
+            transition: fill 0.2s ease, transform 0.2s ease;
+        }
+        .note-head.correct { fill: var(--accent-emerald); }
+        .note-head.wrong { fill: var(--accent-rose); }
+        .clef-symbol { fill: var(--text-secondary); }
+        .accidental-symbol { 
+            fill: var(--text-primary); 
+            font-family: var(--font-display);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes noteAppear {
+            from { 
+                opacity: 0; 
+                transform: scale(0.8) translateY(-10px);
+            }
+            to { 
+                opacity: 1; 
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .note-appear {
+            animation: noteAppear 0.3s var(--ease-spring);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+            z-index: 500;
+            opacity: 0;
+            transition: all 0.4s var(--ease-spring);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { border-color: var(--accent-emerald); }
+        .toast.error { border-color: var(--accent-rose); }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header { padding: 1rem 1.25rem; }
+            main { padding: 1.25rem; }
+            .dashboard-hero { padding: 2rem 0.5rem 1.5rem; }
+            .module-card { padding: 1.25rem; }
+            .input-grid { 
+                grid-template-columns: repeat(4, 1fr); 
+                gap: 8px;
+            }
+            .input-grid .btn-note:nth-child(n+5) {
+                grid-column: span 1;
+            }
+            .key-input-grid { grid-template-columns: repeat(3, 1fr); }
+            .stat-card { padding: 0.75rem 1.25rem; }
+            .stat-value { font-size: 1.5rem; }
+            .stats-row { flex-wrap: wrap; }
+            .mnemonic-notes { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <div class="progress-track">
+        <div class="progress-fill" id="globalProgress"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                </div>
+                <span class="logo-text">ClefMaster</span>
+            </div>
+            <button class="btn btn-back" id="homeBtn" style="display: none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Exit
+            </button>
+        </header>
+
+        <main>
+            <!-- Dashboard -->
+            <section id="dashboard" class="view-section active">
+                <div class="dashboard-hero">
+                    <h1>Music Theory<br>Fluency</h1>
+                    <p>Master note reading and key signatures through interactive practice</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="module-card" onclick="app.navigate('learn-notes')">
+                        <div class="card-header">
+                            <div class="card-icon">𝄞</div>
+                            <span class="card-badge">Learn</span>
+                        </div>
+                        <h3 class="card-title">Reading Notes</h3>
+                        <p class="card-desc">Interactive mnemonics for treble and bass clef note positions</p>
+                        <div class="card-arrow">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="module-card" onclick="app.navigate('quiz-notes')">
+                        <div class="card-header">
+                            <div class="card-icon">⚡</div>
+                            <span class="card-badge">Practice</span>
+                        </div>
+                        <h3 class="card-title">Note Drill</h3>
+                        <p class="card-desc">Speed training — identify notes before time runs out</p>
+                        <div class="card-arrow">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="module-card" onclick="app.navigate('learn-keys')">
+                        <div class="card-header">
+                            <div class="card-icon">♯</div>
+                            <span class="card-badge">Learn</span>
+                        </div>
+                        <h3 class="card-title">Key Signatures</h3>
+                        <p class="card-desc">The circle of fifths, sharps, and flats explained</p>
+                        <div class="card-arrow">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+
+                    <div class="module-card" onclick="app.navigate('quiz-keys')">
+                        <div class="card-header">
+                            <div class="card-icon">🎯</div>
+                            <span class="card-badge">Practice</span>
+                        </div>
+                        <h3 class="card-title">Key Drill</h3>
+                        <p class="card-desc">Identify major keys from their signatures</p>
+                        <div class="card-arrow">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Learn Notes -->
+            <section id="learn-notes" class="view-section">
+                <div class="learn-container">
+                    <div class="section-header">
+                        <h2>Reading Notes</h2>
+                        <p>Learn the staff positions with mnemonics</p>
+                    </div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Treble Clef — Lines (bottom to top)</div>
+                        <div class="mnemonic-notes">E – G – B – D – F</div>
+                        <div class="mnemonic-phrase">"Every Good Boy Does Fine"</div>
+                    </div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Treble Clef — Spaces (bottom to top)</div>
+                        <div class="mnemonic-notes">F – A – C – E</div>
+                        <div class="mnemonic-phrase">Spells "FACE"</div>
+                    </div>
+
+                    <div class="interactive-staff" id="trebleLearnStaff"></div>
+                    <p class="staff-hint">Hover or touch the staff to explore notes</p>
+
+                    <div class="divider"></div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Bass Clef — Lines (bottom to top)</div>
+                        <div class="mnemonic-notes">G – B – D – F – A</div>
+                        <div class="mnemonic-phrase">"Good Boys Do Fine Always"</div>
+                    </div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Bass Clef — Spaces (bottom to top)</div>
+                        <div class="mnemonic-notes">A – C – E – G</div>
+                        <div class="mnemonic-phrase">"All Cows Eat Grass"</div>
+                    </div>
+
+                    <div class="interactive-staff" id="bassLearnStaff"></div>
+                </div>
+            </section>
+
+            <!-- Quiz Notes -->
+            <section id="quiz-notes" class="view-section">
+                <div class="quiz-container">
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-value" id="noteScore">0</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value streak" id="noteStreak">0</div>
+                            <div class="stat-label">Streak</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value timer" id="noteTimer">45</div>
+                            <div class="stat-label">Time</div>
+                        </div>
+                    </div>
+
+                    <div class="staff-display" id="quizNoteStaff"></div>
+
+                    <div class="feedback-text" id="noteFeedback">Press Start to Begin</div>
+
+                    <div class="input-grid" id="noteInputGrid"></div>
+
+                    <button class="btn btn-primary" id="startNoteQuizBtn">Start Quiz</button>
+                </div>
+            </section>
+
+            <!-- Learn Keys -->
+            <section id="learn-keys" class="view-section">
+                <div class="learn-container">
+                    <div class="section-header">
+                        <h2>Key Signatures</h2>
+                        <p>Understanding sharps and flats in major keys</p>
+                    </div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Order of Sharps</div>
+                        <div class="mnemonic-notes">F – C – G – D – A – E – B</div>
+                        <div class="mnemonic-phrase">"Father Charles Goes Down And Ends Battle"</div>
+                    </div>
+
+                    <div class="mnemonic-card">
+                        <div class="mnemonic-label">Order of Flats</div>
+                        <div class="mnemonic-notes">B – E – A – D – G – C – F</div>
+                        <div class="mnemonic-phrase">"Battle Ends And Down Goes Charles' Father"</div>
+                    </div>
+
+                    <div class="tips-box">
+                        <div class="tips-title">
+                            <span>💡</span> Quick Tricks
+                        </div>
+                        <ul class="tips-list">
+                            <li><strong>Sharps (♯):</strong> The key is one half-step above the last sharp. Example: last sharp is F♯ → key is G major.</li>
+                            <li><strong>Flats (♭):</strong> The key is the second-to-last flat. Example: B♭ and E♭ → key is B♭ major.</li>
+                            <li><strong>No accidentals:</strong> C major (or A minor)</li>
+                            <li><strong>One flat (B♭):</strong> F major — the exception to memorize!</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quiz Keys -->
+            <section id="quiz-keys" class="view-section">
+                <div class="quiz-container">
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-value" id="keyScore">0</div>
+                            <div class="stat-label">Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value streak" id="keyAccuracy">100%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                    </div>
+
+                    <div class="staff-display" id="quizKeyStaff"></div>
+
+                    <div class="feedback-text" id="keyFeedback">Identify the Key Signature</div>
+
+                    <div class="key-input-grid" id="keyInputGrid"></div>
+
+                    <button class="btn btn-primary" id="startKeyQuizBtn">Start Quiz</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toastIcon"></span>
+        <span id="toastMessage">Notification</span>
+    </div>
+
+    <script>
+        // --- AUDIO ENGINE ---
+        let audioCtx = null;
+        
+        const SoundEngine = {
+            init() {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            },
+
+            playTone(noteName, octave, type = 'sine') {
+                this.init();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const freq = this.getFrequency(noteName, octave);
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                // Smooth envelope
+                gain.gain.setValueAtTime(0, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.25, audioCtx.currentTime + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            },
+
+            playSuccess() {
+                this.init();
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 - major chord arpeggio
+                notes.forEach((freq, i) => {
+                    setTimeout(() => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.3);
+                    }, i * 80);
+                });
+            },
+
+            playError() {
+                this.init();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            },
+
+            getFrequency(note, octave) {
+                const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                const noteIndex = notes.indexOf(note.replace('♯', '#').replace('♭', 'b'));
+                const midi = (octave + 1) * 12 + noteIndex;
+                return 440 * Math.pow(2, (midi - 69) / 12);
+            }
+        };
+
+        // --- APP LOGIC ---
+        const app = {
+            state: {
+                currentView: 'dashboard',
+                quiz: {
+                    active: false,
+                    type: null,
+                    timer: null,
+                    timerInt: null,
+                    score: 0,
+                    streak: 0,
+                    correct: 0,
+                    total: 0,
+                    currentQuestion: null
+                }
+            },
+
+            // CORRECTED: Treble clef note positions (Y coordinates in SVG viewBox)
+            // Staff lines are at Y: 30, 40, 50, 60, 70
+            // Middle C (C4) is on ledger line below the staff
+            treblePositions: {
+                'C4': 85,  // Ledger line below staff
+                'D4': 80,  // Below staff
+                'E4': 75,  // First line (bottom)
+                'F4': 70,  // First space
+                'G4': 65,  // Second line
+                'A4': 60,  // Second space
+                'B4': 55,  // Third line (middle)
+                'C5': 50,  // Third space
+                'D5': 45,  // Fourth line
+                'E5': 40,  // Fourth space
+                'F5': 35,  // Fifth line (top)
+                'G5': 30,  // Above staff
+                'A5': 25,  // Ledger line above
+                'B5': 20,
+                'C6': 15   // Two ledger lines above
+            },
+
+            // CORRECTED: Bass clef note positions
+            // Bass clef: Middle C (C4) is on ledger line above the staff
+            bassPositions: {
+                'E2': 85,  // Ledger line below staff
+                'F2': 80,  // Below staff
+                'G2': 75,  // First line (bottom)
+                'A2': 70,  // First space
+                'B2': 65,  // Second line
+                'C3': 60,  // Second space
+                'D3': 55,  // Third line (middle)
+                'E3': 50,  // Third space
+                'F3': 45,  // Fourth line
+                'G3': 40,  // Fourth space
+                'A3': 35,  // Fifth line (top)
+                'B3': 30,  // Above staff
+                'C4': 25,  // Middle C - ledger line above
+                'D4': 20,
+                'E4': 15
+            },
+
+            // CORRECTED: Key signatures with proper accidental positions
+            // Y positions for sharps/flats on treble clef staff
+            keySignatures: [
+                { name: 'C Major', sharps: 0, flats: 0, accidentals: [] },
+                { name: 'G Major', sharps: 1, flats: 0, accidentals: ['F♯'] },
+                { name: 'D Major', sharps: 2, flats: 0, accidentals: ['F♯', 'C♯'] },
+                { name: 'A Major', sharps: 3, flats: 0, accidentals: ['F♯', 'C♯', 'G♯'] },
+                { name: 'E Major', sharps: 4, flats: 0, accidentals: ['F♯', 'C♯', 'G♯', 'D♯'] },
+                { name: 'B Major', sharps: 5, flats: 0, accidentals: ['F♯', 'C♯', 'G♯', 'D♯', 'A♯'] },
+                { name: 'F Major', sharps: 0, flats: 1, accidentals: ['B♭'] },
+                { name: 'B♭ Major', sharps: 0, flats: 2, accidentals: ['B♭', 'E♭'] },
+                { name: 'E♭ Major', sharps: 0, flats: 3, accidentals: ['B♭', 'E♭', 'A♭'] },
+                { name: 'A♭ Major', sharps: 0, flats: 4, accidentals: ['B♭', 'E♭', 'A♭', 'D♭'] }
+            ],
+
+            // CORRECTED: Y positions for sharps on treble clef (standard notation)
+            // Order: F♯, C♯, G♯, D♯, A♯, E♯, B♯
+            sharpPositions: {
+                treble: [35, 50, 32.5, 47.5, 62.5, 42.5, 57.5],  // F, C, G, D, A, E, B
+                bass: [45, 60, 42.5, 57.5, 72.5, 52.5, 67.5]
+            },
+
+            // CORRECTED: Y positions for flats on treble clef (standard notation)
+            // Order: B♭, E♭, A♭, D♭, G♭, C♭, F♭
+            flatPositions: {
+                treble: [55, 40, 57.5, 42.5, 60, 45, 62.5],  // B, E, A, D, G, C, F
+                bass: [65, 50, 67.5, 52.5, 70, 55, 72.5]
+            },
+
+            init() {
+                this.setupNavigation();
+                this.renderLearnStaffs();
+                this.renderNoteInputs();
+                this.renderKeyInputs();
+                this.updateProgress(0);
+            },
+
+            setupNavigation() {
+                document.getElementById('homeBtn').addEventListener('click', () => {
+                    this.navigate('dashboard');
+                });
+            },
+
+            navigate(viewId) {
+                this.stopQuiz();
+                
+                document.querySelectorAll('.view-section').forEach(el => {
+                    el.classList.remove('active');
+                });
+
+                const target = document.getElementById(viewId);
+                if (target) {
+                    target.classList.add('active');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+                const homeBtn = document.getElementById('homeBtn');
+                homeBtn.style.display = viewId === 'dashboard' ? 'none' : 'flex';
+                this.state.currentView = viewId;
+            },
+
+            // --- SVG GENERATOR ---
+            getStaffSVG(width, height, clefType, noteObj = null, keySig = null) {
+                const ns = "http://www.w3.org/2000/svg";
+                const svg = document.createElementNS(ns, "svg");
+                svg.setAttribute("viewBox", "0 0 200 100");
+                svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+                // Staff lines at Y: 35, 45, 55, 65, 75
+                const staffTop = 35;
+                const lineSpacing = 10;
+                
+                for (let i = 0; i < 5; i++) {
+                    const y = staffTop + (i * lineSpacing);
+                    const line = document.createElementNS(ns, "line");
+                    line.setAttribute("x1", "10");
+                    line.setAttribute("y1", y);
+                    line.setAttribute("x2", "190");
+                    line.setAttribute("y2", y);
+                    line.setAttribute("class", "staff-line");
+                    svg.appendChild(line);
+                }
+
+                // Draw clef
+                const clefText = document.createElementNS(ns, "text");
+                clefText.setAttribute("class", "clef-symbol");
+                clefText.setAttribute("font-size", "48");
+                
+                if (clefType === 'treble') {
+                    clefText.textContent = '𝄞';
+                    clefText.setAttribute("x", "12");
+                    clefText.setAttribute("y", "72");
+                } else {
+                    clefText.textContent = '𝄢';
+                    clefText.setAttribute("x", "12");
+                    clefText.setAttribute("y", "62");
+                }
+                svg.appendChild(clefText);
+
+                // Draw key signature accidentals
+                if (keySig && keySig.accidentals && keySig.accidentals.length > 0) {
+                    const isSharp = keySig.sharps > 0;
+                    const positions = isSharp 
+                        ? this.sharpPositions[clefType] 
+                        : this.flatPositions[clefType];
+                    
+                    keySig.accidentals.forEach((acc, index) => {
+                        const accText = document.createElementNS(ns, "text");
+                        accText.textContent = isSharp ? '♯' : '♭';
+                        accText.setAttribute("class", "accidental-symbol");
+                        accText.setAttribute("font-size", "20");
+                        accText.setAttribute("x", 50 + (index * 12));
+                        accText.setAttribute("y", positions[index] + 6);
+                        svg.appendChild(accText);
+                    });
+                }
+
+                // Draw note
+                if (noteObj) {
+                    const posMap = clefType === 'treble' ? this.treblePositions : this.bassPositions;
+                    const noteId = noteObj.name + noteObj.octave;
+                    const y = posMap[noteId];
+
+                    if (y !== undefined) {
+                        const centerX = keySig ? 150 : 120;
+                        
+                        // Draw ledger lines
+                        const topLine = 35;
+                        const bottomLine = 75;
+                        
+                        // Ledger lines above staff
+                        if (y < topLine) {
+                            for (let ly = topLine - 10; ly >= y; ly -= 10) {
+                                // Only draw on line positions (every 10 units)
+                                if ((topLine - ly) % 10 === 0) {
+                                    this.drawLedgerLine(svg, ly, centerX);
+                                }
+                            }
+                        }
+                        
+                        // Ledger lines below staff
+                        if (y > bottomLine) {
+                            for (let ly = bottomLine + 10; ly <= y; ly += 10) {
+                                if ((ly - bottomLine) % 10 === 0) {
+                                    this.drawLedgerLine(svg, ly, centerX);
+                                }
+                            }
+                        }
+
+                        // Note head group with animation class
+                        const noteGroup = document.createElementNS(ns, "g");
+                        noteGroup.setAttribute("class", "note-appear");
+
+                        // Note head (ellipse)
+                        const head = document.createElementNS(ns, "ellipse");
+                        head.setAttribute("cx", centerX);
+                        head.setAttribute("cy", y);
+                        head.setAttribute("rx", "6");
+                        head.setAttribute("ry", "4.5");
+                        head.setAttribute("transform", `rotate(-15 ${centerX} ${y})`);
+                        head.setAttribute("class", "note-head");
+                        head.setAttribute("id", "currentNoteHead");
+                        noteGroup.appendChild(head);
+
+                        // Stem
+                        const stem = document.createElementNS(ns, "line");
+                        const stemHeight = 30;
+                        
+                        if (y < 55) { // Above middle line - stem down on left
+                            stem.setAttribute("x1", centerX - 5.5);
+                            stem.setAttribute("y1", y);
+                            stem.setAttribute("x2", centerX - 5.5);
+                            stem.setAttribute("y2", y + stemHeight);
+                        } else { // Below middle line - stem up on right
+                            stem.setAttribute("x1", centerX + 5.5);
+                            stem.setAttribute("y1", y);
+                            stem.setAttribute("x2", centerX + 5.5);
+                            stem.setAttribute("y2", y - stemHeight);
+                        }
+                        stem.setAttribute("stroke", "var(--text-primary)");
+                        stem.setAttribute("stroke-width", "1.5");
+                        stem.setAttribute("stroke-linecap", "round");
+                        noteGroup.appendChild(stem);
+
+                        svg.appendChild(noteGroup);
+                    }
+                }
+
+                return svg;
+            },
+
+            drawLedgerLine(svg, y, centerX) {
+                const ns = "http://www.w3.org/2000/svg";
+                const line = document.createElementNS(ns, "line");
+                line.setAttribute("x1", centerX - 10);
+                line.setAttribute("y1", y);
+                line.setAttribute("x2", centerX + 10);
+                line.setAttribute("y2", y);
+                line.setAttribute("class", "ledger-line");
+                svg.appendChild(line);
+            },
+
+            renderLearnStaffs() {
+                const tStaff = document.getElementById('trebleLearnStaff');
+                const bStaff = document.getElementById('bassLearnStaff');
+                
+                tStaff.innerHTML = '';
+                bStaff.innerHTML = '';
+                tStaff.appendChild(this.getStaffSVG(400, 200, 'treble'));
+                bStaff.appendChild(this.getStaffSVG(400, 200, 'bass'));
+
+                const addInteractivity = (staff, type) => {
+                    let lastNote = '';
+                    
+                    const handlePointer = (e) => {
+                        e.preventDefault();
+                        const rect = staff.getBoundingClientRect();
+                        const y = e.clientY - rect.top;
+                        const scaleY = 100 / rect.height;
+                        const svgY = y * scaleY;
+
+                        const posMap = type === 'treble' ? this.treblePositions : this.bassPositions;
+                        let closestNote = null;
+                        let minDiff = Infinity;
+
+                        for (const [key, val] of Object.entries(posMap)) {
+                            const diff = Math.abs(val - svgY);
+                            if (diff < minDiff && diff < 8) {
+                                minDiff = diff;
+                                closestNote = key;
+                            }
+                        }
+
+                        if (closestNote && closestNote !== lastNote) {
+                            lastNote = closestNote;
+                            const nName = closestNote.slice(0, -1);
+                            const nOct = parseInt(closestNote.slice(-1));
+                            
+                            staff.innerHTML = '';
+                            const svg = this.getStaffSVG(400, 200, type, { name: nName, octave: nOct });
+                            
+                            // Add note label
+                            const ns = "http://www.w3.org/2000/svg";
+                            const text = document.createElementNS(ns, "text");
+                            text.textContent = nName + nOct;
+                            text.setAttribute("x", "160");
+                            text.setAttribute("y", "55");
+                            text.setAttribute("fill", "var(--accent-gold)");
+                            text.setAttribute("font-size", "18");
+                            text.setAttribute("font-weight", "bold");
+                            text.setAttribute("font-family", "var(--font-display)");
+                            svg.appendChild(text);
+                            
+                            staff.appendChild(svg);
+                            SoundEngine.playTone(nName, nOct, 'triangle');
+                        }
+                    };
+
+                    staff.addEventListener('pointermove', handlePointer);
+                    staff.addEventListener('pointerenter', handlePointer);
+                    
+                    staff.addEventListener('pointerleave', () => {
+                        lastNote = '';
+                        staff.innerHTML = '';
+                        staff.appendChild(this.getStaffSVG(400, 200, type));
+                    });
+                };
+
+                addInteractivity(tStaff, 'treble');
+                addInteractivity(bStaff, 'bass');
+            },
+
+            // --- QUIZ: NOTES ---
+            renderNoteInputs() {
+                const grid = document.getElementById('noteInputGrid');
+                const notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+                grid.innerHTML = '';
+                
+                notes.forEach(n => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-note';
+                    btn.textContent = n;
+                    btn.onclick = () => this.handleNoteInput(n, btn);
+                    grid.appendChild(btn);
+                });
+
+                document.getElementById('startNoteQuizBtn').onclick = () => {
+                    SoundEngine.init();
+                    this.startNoteQuiz();
+                };
+            },
+
+            startNoteQuiz() {
+                if (this.state.quiz.active) return;
+                
+                this.state.quiz.active = true;
+                this.state.quiz.type = 'notes';
+                this.state.quiz.score = 0;
+                this.state.quiz.streak = 0;
+                this.state.quiz.timer = 45;
+                
+                this.updateNoteStats();
+                
+                document.getElementById('startNoteQuizBtn').style.display = 'none';
+                document.getElementById('noteInputGrid').style.opacity = "1";
+                document.getElementById('noteInputGrid').style.pointerEvents = "auto";
+
+                this.state.quiz.timerInt = setInterval(() => {
+                    this.state.quiz.timer--;
+                    this.updateNoteStats();
+                    if (this.state.quiz.timer <= 0) {
+                        this.endNoteQuiz();
+                    }
+                }, 1000);
+
+                this.nextNoteQuestion();
+            },
+
+            nextNoteQuestion() {
+                if (!this.state.quiz.active) return;
+
+                const clef = Math.random() > 0.5 ? 'treble' : 'bass';
+                const posMap = clef === 'treble' ? this.treblePositions : this.bassPositions;
+                const keys = Object.keys(posMap);
+                
+                // Filter to common range notes (exclude extreme ledger lines)
+                const filteredKeys = keys.filter(k => {
+                    const y = posMap[k];
+                    return y >= 25 && y <= 85;
+                });
+                
+                const randomKey = filteredKeys[Math.floor(Math.random() * filteredKeys.length)];
+                
+                this.state.quiz.currentQuestion = {
+                    answer: randomKey.slice(0, -1),
+                    octave: parseInt(randomKey.slice(-1)),
+                    clef: clef,
+                    fullNote: randomKey
+                };
+
+                const container = document.getElementById('quizNoteStaff');
+                container.innerHTML = '';
+                
+                const noteObj = {
+                    name: randomKey.slice(0, -1),
+                    octave: parseInt(randomKey.slice(-1))
+                };
+
+                container.appendChild(this.getStaffSVG(600, 300, clef, noteObj));
+                document.getElementById('noteFeedback').textContent = "";
+                document.getElementById('noteFeedback').className = "feedback-text";
+            },
+
+            handleNoteInput(input, btnElement) {
+                if (!this.state.quiz.active) return;
+
+                const q = this.state.quiz.currentQuestion;
+                const isCorrect = input.toUpperCase() === q.answer.toUpperCase();
+                const feedback = document.getElementById('noteFeedback');
+                const noteHead = document.getElementById('currentNoteHead');
+
+                if (isCorrect) {
+                    this.state.quiz.score += 10 + (this.state.quiz.streak * 5);
+                    this.state.quiz.streak++;
+                    feedback.textContent = "Correct!";
+                    feedback.className = "feedback-text correct";
+                    
+                    if (noteHead) noteHead.classList.add('correct');
+                    SoundEngine.playTone(q.answer, q.octave);
+                    
+                    this.updateProgress(Math.min(this.state.quiz.score, 100));
+                    setTimeout(() => this.nextNoteQuestion(), 500);
+                } else {
+                    this.state.quiz.streak = 0;
+                    feedback.textContent = `That was ${q.answer}`;
+                    feedback.className = "feedback-text wrong";
+                    
+                    if (noteHead) noteHead.classList.add('wrong');
+                    btnElement.classList.add('shake');
+                    setTimeout(() => btnElement.classList.remove('shake'), 400);
+                    
+                    SoundEngine.playError();
+                    setTimeout(() => this.nextNoteQuestion(), 1200);
+                }
+
+                this.updateNoteStats();
+            },
+
+            endNoteQuiz() {
+                this.stopQuiz();
+                document.getElementById('startNoteQuizBtn').style.display = 'block';
+                document.getElementById('startNoteQuizBtn').textContent = "Play Again";
+                document.getElementById('noteFeedback').innerHTML = `Time's up! Final Score: ${this.state.quiz.score}`;
+                document.getElementById('noteFeedback').className = "feedback-text";
+                document.getElementById('noteInputGrid').style.opacity = "0.5";
+                document.getElementById('noteInputGrid').style.pointerEvents = "none";
+            },
+
+            updateNoteStats() {
+                document.getElementById('noteScore').textContent = this.state.quiz.score;
+                document.getElementById('noteStreak').textContent = this.state.quiz.streak;
+                document.getElementById('noteTimer').textContent = this.state.quiz.timer;
+            },
+
+            // --- QUIZ: KEYS ---
+            renderKeyInputs() {
+                const grid = document.getElementById('keyInputGrid');
+                const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'B♭', 'E♭', 'A♭'];
+                grid.innerHTML = '';
+                
+                keys.forEach(k => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-key';
+                    btn.textContent = k;
+                    btn.onclick = () => this.handleKeyInput(k, btn);
+                    grid.appendChild(btn);
+                });
+
+                document.getElementById('startKeyQuizBtn').onclick = () => {
+                    SoundEngine.init();
+                    this.startKeyQuiz();
+                };
+            },
+
+            startKeyQuiz() {
+                if (this.state.quiz.active) return;
+                
+                this.state.quiz.active = true;
+                this.state.quiz.type = 'keys';
+                this.state.quiz.score = 0;
+                this.state.quiz.correct = 0;
+                this.state.quiz.total = 0;
+                
+                this.updateKeyStats();
+                document.getElementById('startKeyQuizBtn').style.display = 'none';
+                document.getElementById('keyInputGrid').style.opacity = "1";
+                document.getElementById('keyInputGrid').style.pointerEvents = "auto";
+                
+                this.nextKeyQuestion();
+            },
+
+            nextKeyQuestion() {
+                if (!this.state.quiz.active) return;
+
+                const randIndex = Math.floor(Math.random() * this.keySignatures.length);
+                const key = this.keySignatures[randIndex];
+                
+                this.state.quiz.currentQuestion = { 
+                    name: key.name,
+                    displayName: key.name.replace(' Major', '')
+                };
+
+                const container = document.getElementById('quizKeyStaff');
+                container.innerHTML = '';
+                container.appendChild(this.getStaffSVG(600, 300, 'treble', null, key));
+                
+                document.getElementById('keyFeedback').textContent = "Name this key signature";
+                document.getElementById('keyFeedback').className = "feedback-text";
+            },
+
+            handleKeyInput(input, btnElement) {
+                if (!this.state.quiz.active) return;
+                
+                const q = this.state.quiz.currentQuestion;
+                // Normalize comparison (handle both B♭ and Bb)
+                const normalizedInput = input.replace('♭', 'b').replace('♯', '#');
+                const normalizedAnswer = q.displayName.replace('♭', 'b').replace('♯', '#');
+                
+                this.state.quiz.total++;
+                const isCorrect = normalizedInput === normalizedAnswer;
+                const feedback = document.getElementById('keyFeedback');
+
+                if (isCorrect) {
+                    this.state.quiz.correct++;
+                    this.state.quiz.score += 20;
+                    feedback.textContent = "Correct!";
+                    feedback.className = "feedback-text correct";
+                    SoundEngine.playSuccess();
+                } else {
+                    feedback.textContent = `That was ${q.name}`;
+                    feedback.className = "feedback-text wrong";
+                    btnElement.classList.add('shake');
+                    setTimeout(() => btnElement.classList.remove('shake'), 400);
+                    SoundEngine.playError();
+                }
+
+                this.updateKeyStats();
+                setTimeout(() => this.nextKeyQuestion(), 1000);
+            },
+
+            updateKeyStats() {
+                document.getElementById('keyScore').textContent = this.state.quiz.score;
+                const acc = this.state.quiz.total === 0 ? 100 : Math.round((this.state.quiz.correct / this.state.quiz.total) * 100);
+                document.getElementById('keyAccuracy').textContent = acc + "%";
+            },
+
+            // --- SHARED ---
+            stopQuiz() {
+                this.state.quiz.active = false;
+                if (this.state.quiz.timerInt) {
+                    clearInterval(this.state.quiz.timerInt);
+                    this.state.quiz.timerInt = null;
+                }
+                
+                document.getElementById('startNoteQuizBtn').style.display = 'block';
+                document.getElementById('startKeyQuizBtn').style.display = 'block';
+            },
+
+            showToast(msg, type) {
+                const toast = document.getElementById('toast');
+                const txt = document.getElementById('toastMessage');
+                const icon = document.getElementById('toastIcon');
+
+                toast.className = "toast " + type + " show";
+                txt.textContent = msg;
+                icon.textContent = type === 'success' ? '✓' : '✕';
+
+                setTimeout(() => toast.classList.remove('show'), 1500);
+            },
+
+            updateProgress(percent) {
+                document.getElementById('globalProgress').style.width = percent + "%";
+            }
+        };
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
