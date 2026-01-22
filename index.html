@@ -655,14 +655,503 @@
         .toast.success { border-color: var(--accent-emerald); }
         .toast.error { border-color: var(--accent-rose); }
 
+        /* Settings & Stats Panels */
+        .settings-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .settings-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border-color: var(--accent-gold);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Achievement Badge */
+        .achievement-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: var(--bg-elevated);
+            border: 2px solid var(--accent-gold);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            z-index: 600;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s var(--ease-spring);
+            box-shadow: 0 0 60px rgba(201, 169, 98, 0.3);
+        }
+
+        .achievement-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .achievement-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .achievement-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .achievement-desc {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Difficulty Selector */
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .difficulty-btn {
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .difficulty-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .difficulty-btn.active {
+            background: var(--accent-gold-dim);
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* Hint Button */
+        .hint-btn {
+            background: transparent;
+            border: 1px dashed var(--text-muted);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 0.5rem;
+        }
+
+        .hint-btn:hover:not(:disabled) {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .hint-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            font-style: italic;
+            margin-top: 0.5rem;
+            min-height: 24px;
+        }
+
+        /* Stats Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stats-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stats-box-value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .stats-box-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Badges Display */
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .badge {
+            width: 60px;
+            height: 60px;
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-subtle);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .badge.earned {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 20px rgba(201, 169, 98, 0.3);
+        }
+
+        .badge.locked {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        .badge:hover .badge-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .badge-tooltip {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(5px);
+            background: var(--bg-deep);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Learning Tips Card */
+        .learning-tip {
+            background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border-accent);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin: 1rem 0;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .learning-tip-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .learning-tip-content h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--accent-gold);
+            margin-bottom: 0.25rem;
+        }
+
+        .learning-tip-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Streak Counter Animation */
+        .streak-fire {
+            display: inline-block;
+            animation: fire 0.5s ease infinite;
+        }
+
+        @keyframes fire {
+            0%, 100% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: var(--bg-elevated);
+            stroke-width: 8;
+        }
+
+        .progress-ring-fill {
+            fill: none;
+            stroke: var(--accent-gold);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.6s ease;
+        }
+
+        .progress-ring-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 1000;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Settings Modal */
+        .settings-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 550;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s var(--ease-spring);
+        }
+
+        .settings-modal.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-header h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+        }
+
+        .settings-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        .settings-close:hover {
+            color: var(--text-primary);
+        }
+
+        .settings-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-group-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .settings-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+
+        .settings-option-label {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: var(--bg-elevated);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent-gold);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(22px);
+            background: var(--bg-deep);
+        }
+
+        /* Weak Notes Indicator */
+        .weak-notes-section {
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-rose);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        .weak-notes-title {
+            color: var(--accent-rose);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weak-notes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .weak-note-tag {
+            background: rgba(212, 114, 106, 0.15);
+            color: var(--accent-rose);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Personal Best */
+        .personal-best {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent-emerald);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
         /* Responsive */
         @media (max-width: 640px) {
             header { padding: 1rem 1.25rem; }
             main { padding: 1.25rem; }
             .dashboard-hero { padding: 2rem 0.5rem 1.5rem; }
             .module-card { padding: 1.25rem; }
-            .input-grid { 
-                grid-template-columns: repeat(4, 1fr); 
+            .input-grid {
+                grid-template-columns: repeat(4, 1fr);
                 gap: 8px;
             }
             .input-grid .btn-note:nth-child(n+5) {
@@ -673,6 +1162,8 @@
             .stat-value { font-size: 1.5rem; }
             .stats-row { flex-wrap: wrap; }
             .mnemonic-notes { font-size: 1.4rem; }
+            .settings-modal { padding: 1.5rem; }
+            .badge { width: 50px; height: 50px; font-size: 1.25rem; }
         }
     </style>
 </head>
@@ -685,16 +1176,24 @@
 
     <div class="app-container">
         <header>
-            <div class="logo">
+            <div class="logo" onclick="app.navigate('dashboard')" style="cursor: pointer;">
                 <div class="logo-icon">
                     <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
                 </div>
                 <span class="logo-text">ClefMaster</span>
             </div>
-            <button class="btn btn-back" id="homeBtn" style="display: none;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                Exit
-            </button>
+            <div class="header-actions">
+                <button class="btn btn-back" id="homeBtn" style="display: none;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Exit
+                </button>
+                <button class="settings-btn" id="statsBtn" title="Statistics">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                </button>
+                <button class="settings-btn" id="settingsBtn" title="Settings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+                </button>
+            </div>
         </header>
 
         <main>
@@ -764,6 +1263,14 @@
                         <p>Learn the staff positions with mnemonics</p>
                     </div>
 
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🎯</div>
+                        <div class="learning-tip-content">
+                            <h4>Landmark Notes Strategy</h4>
+                            <p>Start by memorizing just 3 "landmark" notes: <strong>Middle C</strong>, <strong>Treble G</strong> (2nd line), and <strong>Bass F</strong> (4th line). Then count up or down from these anchors!</p>
+                        </div>
+                    </div>
+
                     <div class="mnemonic-card">
                         <div class="mnemonic-label">Treble Clef — Lines (bottom to top)</div>
                         <div class="mnemonic-notes">E – G – B – D – F</div>
@@ -773,11 +1280,22 @@
                     <div class="mnemonic-card">
                         <div class="mnemonic-label">Treble Clef — Spaces (bottom to top)</div>
                         <div class="mnemonic-notes">F – A – C – E</div>
-                        <div class="mnemonic-phrase">Spells "FACE"</div>
+                        <div class="mnemonic-phrase">Spells "FACE" — the spaces make a happy face! 😊</div>
                     </div>
 
                     <div class="interactive-staff" id="trebleLearnStaff"></div>
                     <p class="staff-hint">Hover or touch the staff to explore notes</p>
+
+                    <div class="tips-box" style="margin-top: 1.5rem;">
+                        <div class="tips-title">
+                            <span>💡</span> Alternative Mnemonics
+                        </div>
+                        <ul class="tips-list">
+                            <li><strong>Lines:</strong> "Elvis's Guitar Broke Down Friday" or "Every Green Bus Drives Fast"</li>
+                            <li><strong>Lines:</strong> "Elephants Go Bouncing Down Freeways"</li>
+                            <li><strong>Spaces:</strong> Think of "FACE in the space" — the spaces literally form a face shape!</li>
+                        </ul>
+                    </div>
 
                     <div class="divider"></div>
 
@@ -794,12 +1312,54 @@
                     </div>
 
                     <div class="interactive-staff" id="bassLearnStaff"></div>
+
+                    <div class="tips-box" style="margin-top: 1.5rem;">
+                        <div class="tips-title">
+                            <span>💡</span> Alternative Mnemonics
+                        </div>
+                        <ul class="tips-list">
+                            <li><strong>Lines:</strong> "Great Big Dogs Fight Animals" or "Grizzly Bears Don't Fly Airplanes"</li>
+                            <li><strong>Spaces:</strong> "All Cars Eat Gas" or "A Cat Eats Goldfish"</li>
+                        </ul>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🧠</div>
+                        <div class="learning-tip-content">
+                            <h4>Memory Palace Technique</h4>
+                            <p>Imagine walking through your house: put <strong>E</strong> at the door, <strong>G</strong> in the hallway, <strong>B</strong> in the kitchen, <strong>D</strong> in the bedroom, and <strong>F</strong> at the window. Visualize each letter as an object!</p>
+                        </div>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🔗</div>
+                        <div class="learning-tip-content">
+                            <h4>The Grand Staff Connection</h4>
+                            <p><strong>Middle C</strong> sits between both clefs on its own ledger line. It's your bridge! In treble clef, it's one line below. In bass clef, it's one line above. They meet in the middle!</p>
+                        </div>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">⏱️</div>
+                        <div class="learning-tip-content">
+                            <h4>Spaced Repetition</h4>
+                            <p>Practice for <strong>5 minutes daily</strong> rather than 30 minutes once a week. Your brain consolidates memories during sleep, so short daily sessions build stronger recall!</p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- Quiz Notes -->
             <section id="quiz-notes" class="view-section">
                 <div class="quiz-container">
+                    <div class="difficulty-selector" id="noteDifficulty">
+                        <button class="difficulty-btn active" data-difficulty="easy" onclick="app.setDifficulty('notes', 'easy')">Easy</button>
+                        <button class="difficulty-btn" data-difficulty="medium" onclick="app.setDifficulty('notes', 'medium')">Medium</button>
+                        <button class="difficulty-btn" data-difficulty="hard" onclick="app.setDifficulty('notes', 'hard')">Hard</button>
+                    </div>
+
                     <div class="stats-row">
                         <div class="stat-card">
                             <div class="stat-value" id="noteScore">0</div>
@@ -815,11 +1375,21 @@
                         </div>
                     </div>
 
+                    <div class="personal-best" id="notePersonalBest" style="display: none; justify-content: center; margin-bottom: 0.5rem;">
+                        <span>🏆</span>
+                        <span>Personal Best: <strong id="noteHighScore">0</strong></span>
+                    </div>
+
                     <div class="staff-display" id="quizNoteStaff"></div>
 
                     <div class="feedback-text" id="noteFeedback">Press Start to Begin</div>
+                    <div class="hint-text" id="noteHint"></div>
 
                     <div class="input-grid" id="noteInputGrid"></div>
+
+                    <button class="hint-btn" id="noteHintBtn" onclick="app.showHint('notes')" style="display: none;">
+                        💡 Need a hint? (-5 points)
+                    </button>
 
                     <button class="btn btn-primary" id="startNoteQuizBtn">Start Quiz</button>
                 </div>
@@ -831,6 +1401,14 @@
                     <div class="section-header">
                         <h2>Key Signatures</h2>
                         <p>Understanding sharps and flats in major keys</p>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🔄</div>
+                        <div class="learning-tip-content">
+                            <h4>The Circle of Fifths</h4>
+                            <p>Moving clockwise adds sharps (G→D→A→E→B). Moving counter-clockwise adds flats (F→B♭→E♭→A♭). Each step is a "fifth" apart musically!</p>
+                        </div>
                     </div>
 
                     <div class="mnemonic-card">
@@ -855,6 +1433,44 @@
                             <li><strong>No accidentals:</strong> C major (or A minor)</li>
                             <li><strong>One flat (B♭):</strong> F major — the exception to memorize!</li>
                         </ul>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="tips-box">
+                        <div class="tips-title">
+                            <span>🎹</span> Alternative Mnemonics
+                        </div>
+                        <ul class="tips-list">
+                            <li><strong>Sharps:</strong> "Fat Cats Go Down Alleys Eating Birds"</li>
+                            <li><strong>Sharps:</strong> "Funky Chickens Get Down At Every Barn"</li>
+                            <li><strong>Flats:</strong> "BEAD Greatest Common Factor" (BEAD-GCF)</li>
+                            <li><strong>Flats:</strong> "Blanket Exploded And Dad Got Cold Feet"</li>
+                        </ul>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🔢</div>
+                        <div class="learning-tip-content">
+                            <h4>Number Association</h4>
+                            <p>Associate keys with their sharp/flat count: <strong>G=1♯</strong>, <strong>D=2♯</strong>, <strong>A=3♯</strong> (spell "GDA" = "Good Day Always"). For flats: <strong>F=1♭</strong>, <strong>B♭=2♭</strong>, <strong>E♭=3♭</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">👀</div>
+                        <div class="learning-tip-content">
+                            <h4>Visual Pattern Recognition</h4>
+                            <p>Sharps and flats always appear in the <strong>same pattern</strong> on the staff. Learn to recognize the "shape" of 2 sharps vs 3 sharps at a glance, not by counting each one!</p>
+                        </div>
+                    </div>
+
+                    <div class="learning-tip">
+                        <div class="learning-tip-icon">🎼</div>
+                        <div class="learning-tip-content">
+                            <h4>The Mirror Trick</h4>
+                            <p>Sharps and flats are <strong>mirror images</strong>! Read sharps forward (FCGDAEB), read flats backward (BEADGCF). Same letters, opposite order!</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -888,6 +1504,101 @@
     <div id="toast" class="toast">
         <span id="toastIcon"></span>
         <span id="toastMessage">Notification</span>
+    </div>
+
+    <!-- Achievement Popup -->
+    <div id="achievementPopup" class="achievement-popup">
+        <div class="achievement-icon" id="achievementIcon">🏆</div>
+        <div class="achievement-title" id="achievementTitle">Achievement Unlocked!</div>
+        <div class="achievement-desc" id="achievementDesc">You did something amazing!</div>
+        <button class="btn btn-primary" onclick="app.closeAchievement()" style="padding: 12px 28px;">Awesome!</button>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="modal-overlay" onclick="app.closeModals()"></div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="settings-modal">
+        <div class="settings-header">
+            <h3>Settings</h3>
+            <button class="settings-close" onclick="app.closeModals()">&times;</button>
+        </div>
+        <div class="settings-group">
+            <div class="settings-group-title">Audio</div>
+            <div class="settings-option">
+                <span class="settings-option-label">Sound Effects</span>
+                <div class="toggle-switch active" id="toggleSound" onclick="app.toggleSetting('sound')"></div>
+            </div>
+            <div class="settings-option">
+                <span class="settings-option-label">Play Note Sounds</span>
+                <div class="toggle-switch active" id="toggleNoteSound" onclick="app.toggleSetting('noteSound')"></div>
+            </div>
+        </div>
+        <div class="settings-group">
+            <div class="settings-group-title">Quiz Options</div>
+            <div class="settings-option">
+                <span class="settings-option-label">Show Hints</span>
+                <div class="toggle-switch active" id="toggleHints" onclick="app.toggleSetting('hints')"></div>
+            </div>
+            <div class="settings-option">
+                <span class="settings-option-label">Focus on Weak Notes</span>
+                <div class="toggle-switch" id="toggleWeakFocus" onclick="app.toggleSetting('weakFocus')"></div>
+            </div>
+        </div>
+        <div class="settings-group">
+            <div class="settings-group-title">Data</div>
+            <div class="settings-option">
+                <button class="btn btn-back" onclick="app.resetProgress()" style="color: var(--accent-rose);">Reset All Progress</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div id="statsModal" class="settings-modal">
+        <div class="settings-header">
+            <h3>Your Progress</h3>
+            <button class="settings-close" onclick="app.closeModals()">&times;</button>
+        </div>
+
+        <div class="progress-ring">
+            <svg width="80" height="80">
+                <circle class="progress-ring-bg" cx="40" cy="40" r="32"/>
+                <circle class="progress-ring-fill" id="masteryRing" cx="40" cy="40" r="32" stroke-dasharray="201" stroke-dashoffset="201"/>
+            </svg>
+            <span class="progress-ring-text" id="masteryPercent">0%</span>
+        </div>
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 1.5rem;">Overall Mastery</p>
+
+        <div class="stats-grid">
+            <div class="stats-box">
+                <div class="stats-box-value" id="totalSessions">0</div>
+                <div class="stats-box-label">Sessions</div>
+            </div>
+            <div class="stats-box">
+                <div class="stats-box-value" id="totalCorrect">0</div>
+                <div class="stats-box-label">Correct</div>
+            </div>
+            <div class="stats-box">
+                <div class="stats-box-value" id="bestStreak">0</div>
+                <div class="stats-box-label">Best Streak</div>
+            </div>
+            <div class="stats-box">
+                <div class="stats-box-value" id="highScore">0</div>
+                <div class="stats-box-label">High Score</div>
+            </div>
+        </div>
+
+        <div class="settings-group-title" style="margin-top: 1.5rem;">Achievements</div>
+        <div class="badges-container" id="badgesContainer"></div>
+
+        <div id="weakNotesContainer" style="display: none;">
+            <div class="weak-notes-section">
+                <div class="weak-notes-title">
+                    <span>⚠️</span> Notes to Practice
+                </div>
+                <div class="weak-notes-list" id="weakNotesList"></div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -981,8 +1692,52 @@
                     streak: 0,
                     correct: 0,
                     total: 0,
-                    currentQuestion: null
+                    currentQuestion: null,
+                    difficulty: 'easy',
+                    hintUsed: false
+                },
+                settings: {
+                    sound: true,
+                    noteSound: true,
+                    hints: true,
+                    weakFocus: false
                 }
+            },
+
+            // Persistent progress data
+            progress: {
+                totalSessions: 0,
+                totalCorrect: 0,
+                bestStreak: 0,
+                highScoreNotes: 0,
+                highScoreKeys: 0,
+                achievements: [],
+                noteAccuracy: {},  // Track accuracy per note
+                keyAccuracy: {},   // Track accuracy per key
+                lastPlayed: null
+            },
+
+            // Achievement definitions
+            achievements: [
+                { id: 'first_quiz', icon: '🎵', title: 'First Steps', desc: 'Complete your first quiz', check: (p) => p.totalSessions >= 1 },
+                { id: 'streak_5', icon: '🔥', title: 'On Fire', desc: 'Get a 5-note streak', check: (p) => p.bestStreak >= 5 },
+                { id: 'streak_10', icon: '⚡', title: 'Unstoppable', desc: 'Get a 10-note streak', check: (p) => p.bestStreak >= 10 },
+                { id: 'streak_20', icon: '🌟', title: 'Legendary', desc: 'Get a 20-note streak', check: (p) => p.bestStreak >= 20 },
+                { id: 'score_100', icon: '💯', title: 'Century', desc: 'Score 100+ points', check: (p) => p.highScoreNotes >= 100 },
+                { id: 'score_250', icon: '🏆', title: 'High Achiever', desc: 'Score 250+ points', check: (p) => p.highScoreNotes >= 250 },
+                { id: 'score_500', icon: '👑', title: 'Note Master', desc: 'Score 500+ points', check: (p) => p.highScoreNotes >= 500 },
+                { id: 'sessions_5', icon: '📚', title: 'Dedicated', desc: 'Complete 5 practice sessions', check: (p) => p.totalSessions >= 5 },
+                { id: 'sessions_20', icon: '🎓', title: 'Scholar', desc: 'Complete 20 practice sessions', check: (p) => p.totalSessions >= 20 },
+                { id: 'correct_50', icon: '✨', title: 'Sharp Mind', desc: 'Answer 50 notes correctly', check: (p) => p.totalCorrect >= 50 },
+                { id: 'correct_200', icon: '🎯', title: 'Precision', desc: 'Answer 200 notes correctly', check: (p) => p.totalCorrect >= 200 },
+                { id: 'perfect_key', icon: '🔑', title: 'Key Expert', desc: 'Get 10 keys correct in a row', check: (p) => p.keyStreak >= 10 }
+            ],
+
+            // Difficulty settings
+            difficultySettings: {
+                easy: { time: 60, range: [40, 70], clefs: ['treble'] },
+                medium: { time: 45, range: [25, 85], clefs: ['treble', 'bass'] },
+                hard: { time: 30, range: [15, 85], clefs: ['treble', 'bass'] }
             },
 
             // CORRECTED: Treble clef note positions (Y coordinates in SVG viewBox)
@@ -1056,16 +1811,274 @@
             },
 
             init() {
+                this.loadProgress();
+                this.loadSettings();
                 this.setupNavigation();
                 this.renderLearnStaffs();
                 this.renderNoteInputs();
                 this.renderKeyInputs();
                 this.updateProgress(0);
+                this.renderBadges();
+                this.updateStatsDisplay();
+                this.showPersonalBests();
+            },
+
+            // --- PERSISTENCE ---
+            loadProgress() {
+                try {
+                    const saved = localStorage.getItem('clefmaster_progress');
+                    if (saved) {
+                        this.progress = { ...this.progress, ...JSON.parse(saved) };
+                    }
+                } catch (e) { console.log('Could not load progress'); }
+            },
+
+            saveProgress() {
+                try {
+                    localStorage.setItem('clefmaster_progress', JSON.stringify(this.progress));
+                } catch (e) { console.log('Could not save progress'); }
+            },
+
+            loadSettings() {
+                try {
+                    const saved = localStorage.getItem('clefmaster_settings');
+                    if (saved) {
+                        this.state.settings = { ...this.state.settings, ...JSON.parse(saved) };
+                    }
+                    // Update toggle UI
+                    this.updateSettingsUI();
+                } catch (e) { console.log('Could not load settings'); }
+            },
+
+            saveSettings() {
+                try {
+                    localStorage.setItem('clefmaster_settings', JSON.stringify(this.state.settings));
+                } catch (e) { console.log('Could not save settings'); }
+            },
+
+            updateSettingsUI() {
+                const toggles = {
+                    'toggleSound': 'sound',
+                    'toggleNoteSound': 'noteSound',
+                    'toggleHints': 'hints',
+                    'toggleWeakFocus': 'weakFocus'
+                };
+                for (const [id, key] of Object.entries(toggles)) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.classList.toggle('active', this.state.settings[key]);
+                    }
+                }
+            },
+
+            toggleSetting(key) {
+                this.state.settings[key] = !this.state.settings[key];
+                this.saveSettings();
+                this.updateSettingsUI();
+            },
+
+            resetProgress() {
+                if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                    localStorage.removeItem('clefmaster_progress');
+                    this.progress = {
+                        totalSessions: 0,
+                        totalCorrect: 0,
+                        bestStreak: 0,
+                        highScoreNotes: 0,
+                        highScoreKeys: 0,
+                        achievements: [],
+                        noteAccuracy: {},
+                        keyAccuracy: {},
+                        lastPlayed: null
+                    };
+                    this.renderBadges();
+                    this.updateStatsDisplay();
+                    this.showToast('Progress reset', 'success');
+                    this.closeModals();
+                }
+            },
+
+            // --- MODALS ---
+            openSettings() {
+                document.getElementById('modalOverlay').classList.add('show');
+                document.getElementById('settingsModal').classList.add('show');
+            },
+
+            openStats() {
+                this.updateStatsDisplay();
+                document.getElementById('modalOverlay').classList.add('show');
+                document.getElementById('statsModal').classList.add('show');
+            },
+
+            closeModals() {
+                document.getElementById('modalOverlay').classList.remove('show');
+                document.getElementById('settingsModal').classList.remove('show');
+                document.getElementById('statsModal').classList.remove('show');
+            },
+
+            // --- ACHIEVEMENTS ---
+            checkAchievements() {
+                for (const achievement of this.achievements) {
+                    if (!this.progress.achievements.includes(achievement.id) && achievement.check(this.progress)) {
+                        this.progress.achievements.push(achievement.id);
+                        this.saveProgress();
+                        this.showAchievement(achievement);
+                        this.renderBadges();
+                        return; // Show one at a time
+                    }
+                }
+            },
+
+            showAchievement(achievement) {
+                document.getElementById('achievementIcon').textContent = achievement.icon;
+                document.getElementById('achievementTitle').textContent = achievement.title;
+                document.getElementById('achievementDesc').textContent = achievement.desc;
+                document.getElementById('achievementPopup').classList.add('show');
+                this.spawnConfetti();
+                if (this.state.settings.sound) SoundEngine.playSuccess();
+            },
+
+            closeAchievement() {
+                document.getElementById('achievementPopup').classList.remove('show');
+            },
+
+            renderBadges() {
+                const container = document.getElementById('badgesContainer');
+                if (!container) return;
+                container.innerHTML = '';
+
+                for (const achievement of this.achievements) {
+                    const earned = this.progress.achievements.includes(achievement.id);
+                    const badge = document.createElement('div');
+                    badge.className = `badge ${earned ? 'earned' : 'locked'}`;
+                    badge.innerHTML = `
+                        <span>${achievement.icon}</span>
+                        <div class="badge-tooltip">${achievement.title}</div>
+                    `;
+                    container.appendChild(badge);
+                }
+            },
+
+            spawnConfetti() {
+                const colors = ['#c9a962', '#5db075', '#d4726a', '#fff', '#e8d5a3'];
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'confetti';
+                        confetti.style.left = Math.random() * 100 + 'vw';
+                        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                        document.body.appendChild(confetti);
+                        setTimeout(() => confetti.remove(), 4000);
+                    }, i * 30);
+                }
+            },
+
+            // --- STATS ---
+            updateStatsDisplay() {
+                const mastery = Math.min(100, Math.round(this.progress.totalCorrect / 2));
+                document.getElementById('masteryPercent').textContent = mastery + '%';
+                const ring = document.getElementById('masteryRing');
+                const circumference = 2 * Math.PI * 32;
+                ring.style.strokeDashoffset = circumference - (mastery / 100) * circumference;
+
+                document.getElementById('totalSessions').textContent = this.progress.totalSessions;
+                document.getElementById('totalCorrect').textContent = this.progress.totalCorrect;
+                document.getElementById('bestStreak').textContent = this.progress.bestStreak;
+                document.getElementById('highScore').textContent = this.progress.highScoreNotes;
+
+                // Show weak notes
+                const weakNotes = this.getWeakNotes();
+                const container = document.getElementById('weakNotesContainer');
+                const list = document.getElementById('weakNotesList');
+
+                if (weakNotes.length > 0) {
+                    container.style.display = 'block';
+                    list.innerHTML = weakNotes.map(n => `<span class="weak-note-tag">${n}</span>`).join('');
+                } else {
+                    container.style.display = 'none';
+                }
+            },
+
+            getWeakNotes() {
+                const weakNotes = [];
+                for (const [note, stats] of Object.entries(this.progress.noteAccuracy)) {
+                    if (stats.total >= 3) {
+                        const accuracy = stats.correct / stats.total;
+                        if (accuracy < 0.6) {
+                            weakNotes.push(note);
+                        }
+                    }
+                }
+                return weakNotes;
+            },
+
+            showPersonalBests() {
+                if (this.progress.highScoreNotes > 0) {
+                    document.getElementById('notePersonalBest').style.display = 'flex';
+                    document.getElementById('noteHighScore').textContent = this.progress.highScoreNotes;
+                }
+            },
+
+            // --- DIFFICULTY ---
+            setDifficulty(quizType, difficulty) {
+                this.state.quiz.difficulty = difficulty;
+                const container = document.getElementById(quizType === 'notes' ? 'noteDifficulty' : 'keyDifficulty');
+                if (container) {
+                    container.querySelectorAll('.difficulty-btn').forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.difficulty === difficulty);
+                    });
+                }
+
+                // Update timer display for notes quiz
+                if (quizType === 'notes') {
+                    const settings = this.difficultySettings[difficulty];
+                    document.getElementById('noteTimer').textContent = settings.time;
+                }
+            },
+
+            // --- HINTS ---
+            showHint(quizType) {
+                if (!this.state.quiz.active || this.state.quiz.hintUsed) return;
+
+                this.state.quiz.hintUsed = true;
+                this.state.quiz.score = Math.max(0, this.state.quiz.score - 5);
+                this.updateNoteStats();
+
+                const q = this.state.quiz.currentQuestion;
+                let hint = '';
+
+                if (quizType === 'notes') {
+                    const note = q.answer;
+                    const clef = q.clef;
+                    if (clef === 'treble') {
+                        if (['E', 'G', 'B', 'D', 'F'].includes(note)) {
+                            hint = `It's on a LINE. Think: Every Good Boy Does Fine`;
+                        } else {
+                            hint = `It's in a SPACE. Think: FACE`;
+                        }
+                    } else {
+                        if (['G', 'B', 'D', 'F', 'A'].includes(note)) {
+                            hint = `It's on a LINE. Think: Good Boys Do Fine Always`;
+                        } else {
+                            hint = `It's in a SPACE. Think: All Cows Eat Grass`;
+                        }
+                    }
+                }
+
+                document.getElementById('noteHint').textContent = hint;
+                document.getElementById('noteHintBtn').disabled = true;
             },
 
             setupNavigation() {
                 document.getElementById('homeBtn').addEventListener('click', () => {
                     this.navigate('dashboard');
+                });
+                document.getElementById('settingsBtn').addEventListener('click', () => {
+                    this.openSettings();
+                });
+                document.getElementById('statsBtn').addEventListener('click', () => {
+                    this.openStats();
                 });
             },
 
@@ -1320,18 +2333,27 @@
 
             startNoteQuiz() {
                 if (this.state.quiz.active) return;
-                
+
+                const settings = this.difficultySettings[this.state.quiz.difficulty];
+
                 this.state.quiz.active = true;
                 this.state.quiz.type = 'notes';
                 this.state.quiz.score = 0;
                 this.state.quiz.streak = 0;
-                this.state.quiz.timer = 45;
-                
+                this.state.quiz.timer = settings.time;
+                this.state.quiz.hintUsed = false;
+
                 this.updateNoteStats();
-                
+
                 document.getElementById('startNoteQuizBtn').style.display = 'none';
+                document.getElementById('noteDifficulty').style.display = 'none';
                 document.getElementById('noteInputGrid').style.opacity = "1";
                 document.getElementById('noteInputGrid').style.pointerEvents = "auto";
+
+                if (this.state.settings.hints) {
+                    document.getElementById('noteHintBtn').style.display = 'inline-block';
+                    document.getElementById('noteHintBtn').disabled = false;
+                }
 
                 this.state.quiz.timerInt = setInterval(() => {
                     this.state.quiz.timer--;
@@ -1347,18 +2369,29 @@
             nextNoteQuestion() {
                 if (!this.state.quiz.active) return;
 
-                const clef = Math.random() > 0.5 ? 'treble' : 'bass';
+                const settings = this.difficultySettings[this.state.quiz.difficulty];
+                const clefs = settings.clefs;
+                const clef = clefs[Math.floor(Math.random() * clefs.length)];
                 const posMap = clef === 'treble' ? this.treblePositions : this.bassPositions;
                 const keys = Object.keys(posMap);
-                
-                // Filter to common range notes (exclude extreme ledger lines)
-                const filteredKeys = keys.filter(k => {
+
+                // Filter by difficulty range
+                let filteredKeys = keys.filter(k => {
                     const y = posMap[k];
-                    return y >= 25 && y <= 85;
+                    return y >= settings.range[0] && y <= settings.range[1];
                 });
-                
+
+                // If weak focus is enabled, prioritize weak notes
+                if (this.state.settings.weakFocus) {
+                    const weakNotes = this.getWeakNotes();
+                    const weakKeys = filteredKeys.filter(k => weakNotes.includes(k.slice(0, -1)));
+                    if (weakKeys.length > 0 && Math.random() > 0.3) {
+                        filteredKeys = weakKeys;
+                    }
+                }
+
                 const randomKey = filteredKeys[Math.floor(Math.random() * filteredKeys.length)];
-                
+
                 this.state.quiz.currentQuestion = {
                     answer: randomKey.slice(0, -1),
                     octave: parseInt(randomKey.slice(-1)),
@@ -1366,9 +2399,15 @@
                     fullNote: randomKey
                 };
 
+                this.state.quiz.hintUsed = false;
+                document.getElementById('noteHint').textContent = '';
+                if (this.state.settings.hints) {
+                    document.getElementById('noteHintBtn').disabled = false;
+                }
+
                 const container = document.getElementById('quizNoteStaff');
                 container.innerHTML = '';
-                
+
                 const noteObj = {
                     name: randomKey.slice(0, -1),
                     octave: parseInt(randomKey.slice(-1))
@@ -1387,41 +2426,91 @@
                 const feedback = document.getElementById('noteFeedback');
                 const noteHead = document.getElementById('currentNoteHead');
 
+                // Track note accuracy
+                const noteKey = q.answer;
+                if (!this.progress.noteAccuracy[noteKey]) {
+                    this.progress.noteAccuracy[noteKey] = { correct: 0, total: 0 };
+                }
+                this.progress.noteAccuracy[noteKey].total++;
+
                 if (isCorrect) {
                     this.state.quiz.score += 10 + (this.state.quiz.streak * 5);
                     this.state.quiz.streak++;
-                    feedback.textContent = "Correct!";
+                    this.progress.noteAccuracy[noteKey].correct++;
+                    this.progress.totalCorrect++;
+
+                    // Update best streak
+                    if (this.state.quiz.streak > this.progress.bestStreak) {
+                        this.progress.bestStreak = this.state.quiz.streak;
+                    }
+
+                    feedback.textContent = this.state.quiz.streak >= 5
+                        ? `🔥 ${this.state.quiz.streak} streak!`
+                        : "Correct!";
                     feedback.className = "feedback-text correct";
-                    
+
                     if (noteHead) noteHead.classList.add('correct');
-                    SoundEngine.playTone(q.answer, q.octave);
-                    
+                    if (this.state.settings.noteSound) {
+                        SoundEngine.playTone(q.answer, q.octave);
+                    }
+
                     this.updateProgress(Math.min(this.state.quiz.score, 100));
                     setTimeout(() => this.nextNoteQuestion(), 500);
                 } else {
                     this.state.quiz.streak = 0;
                     feedback.textContent = `That was ${q.answer}`;
                     feedback.className = "feedback-text wrong";
-                    
+
                     if (noteHead) noteHead.classList.add('wrong');
                     btnElement.classList.add('shake');
                     setTimeout(() => btnElement.classList.remove('shake'), 400);
-                    
-                    SoundEngine.playError();
+
+                    if (this.state.settings.sound) {
+                        SoundEngine.playError();
+                    }
                     setTimeout(() => this.nextNoteQuestion(), 1200);
                 }
 
                 this.updateNoteStats();
+                this.saveProgress();
             },
 
             endNoteQuiz() {
+                const finalScore = this.state.quiz.score;
+                const isNewHighScore = finalScore > this.progress.highScoreNotes;
+
+                // Update progress
+                this.progress.totalSessions++;
+                if (isNewHighScore) {
+                    this.progress.highScoreNotes = finalScore;
+                }
+                this.progress.lastPlayed = new Date().toISOString();
+                this.saveProgress();
+
                 this.stopQuiz();
+
                 document.getElementById('startNoteQuizBtn').style.display = 'block';
                 document.getElementById('startNoteQuizBtn').textContent = "Play Again";
-                document.getElementById('noteFeedback').innerHTML = `Time's up! Final Score: ${this.state.quiz.score}`;
+                document.getElementById('noteDifficulty').style.display = 'flex';
+                document.getElementById('noteHintBtn').style.display = 'none';
+                document.getElementById('noteHint').textContent = '';
+
+                let message = `Time's up! Final Score: ${finalScore}`;
+                if (isNewHighScore && finalScore > 0) {
+                    message = `🎉 New High Score: ${finalScore}!`;
+                    this.spawnConfetti();
+                }
+
+                document.getElementById('noteFeedback').innerHTML = message;
                 document.getElementById('noteFeedback').className = "feedback-text";
                 document.getElementById('noteInputGrid').style.opacity = "0.5";
                 document.getElementById('noteInputGrid').style.pointerEvents = "none";
+
+                // Update personal best display
+                this.showPersonalBests();
+
+                // Check for achievements
+                setTimeout(() => this.checkAchievements(), 1000);
             },
 
             updateNoteStats() {
@@ -1488,32 +2577,59 @@
 
             handleKeyInput(input, btnElement) {
                 if (!this.state.quiz.active) return;
-                
+
                 const q = this.state.quiz.currentQuestion;
                 // Normalize comparison (handle both B♭ and Bb)
                 const normalizedInput = input.replace('♭', 'b').replace('♯', '#');
                 const normalizedAnswer = q.displayName.replace('♭', 'b').replace('♯', '#');
-                
+
                 this.state.quiz.total++;
                 const isCorrect = normalizedInput === normalizedAnswer;
                 const feedback = document.getElementById('keyFeedback');
 
+                // Track key accuracy
+                const keyName = q.displayName;
+                if (!this.progress.keyAccuracy[keyName]) {
+                    this.progress.keyAccuracy[keyName] = { correct: 0, total: 0 };
+                }
+                this.progress.keyAccuracy[keyName].total++;
+
                 if (isCorrect) {
                     this.state.quiz.correct++;
                     this.state.quiz.score += 20;
+                    this.state.quiz.streak = (this.state.quiz.streak || 0) + 1;
+                    this.progress.keyAccuracy[keyName].correct++;
+                    this.progress.totalCorrect++;
+
+                    // Track key streak for achievement
+                    if (!this.progress.keyStreak) this.progress.keyStreak = 0;
+                    this.progress.keyStreak = Math.max(this.progress.keyStreak, this.state.quiz.streak);
+
                     feedback.textContent = "Correct!";
                     feedback.className = "feedback-text correct";
-                    SoundEngine.playSuccess();
+                    if (this.state.settings.sound) SoundEngine.playSuccess();
                 } else {
+                    this.state.quiz.streak = 0;
                     feedback.textContent = `That was ${q.name}`;
                     feedback.className = "feedback-text wrong";
                     btnElement.classList.add('shake');
                     setTimeout(() => btnElement.classList.remove('shake'), 400);
-                    SoundEngine.playError();
+                    if (this.state.settings.sound) SoundEngine.playError();
                 }
 
+                // Update high score for keys
+                if (this.state.quiz.score > this.progress.highScoreKeys) {
+                    this.progress.highScoreKeys = this.state.quiz.score;
+                }
+
+                this.saveProgress();
                 this.updateKeyStats();
                 setTimeout(() => this.nextKeyQuestion(), 1000);
+
+                // Check achievements periodically
+                if (this.state.quiz.total % 5 === 0) {
+                    this.checkAchievements();
+                }
             },
 
             updateKeyStats() {
