@@ -580,6 +580,114 @@
             max-width: 400px;
         }
 
+        /* Drill Controls */
+        .drill-panel {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .drill-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+        }
+
+        .drill-panel-summary {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .drill-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .drill-option {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .drill-option-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+        }
+
+        .segmented-control {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .segmented-btn {
+            flex: 1;
+            min-width: 90px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .segmented-btn.active {
+            background: var(--accent-gold-dim);
+            border-color: var(--border-accent);
+            color: var(--accent-gold);
+        }
+
+        .segmented-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .drill-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .drill-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drill-range input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent-gold);
+        }
+
+        .drill-tag {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--bg-hover);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
         /* SVG Staff Styles */
         svg { width: 100%; height: 100%; }
         .staff-line { stroke: var(--text-muted); stroke-width: 1.5; stroke-linecap: round; }
@@ -1360,6 +1468,44 @@
                         <button class="difficulty-btn" data-difficulty="hard" onclick="app.setDifficulty('notes', 'hard')">Hard</button>
                     </div>
 
+                    <div class="drill-panel">
+                        <div class="drill-panel-header">
+                            <span>Note Drill Options</span>
+                            <span class="drill-tag" id="noteDrillSummary">Timed · Treble · Ledger</span>
+                        </div>
+                        <div class="drill-options">
+                            <div class="drill-option">
+                                <div class="drill-option-title">Mode</div>
+                                <div class="segmented-control">
+                                    <button class="segmented-btn active" id="noteModeTimed" type="button">Timed</button>
+                                    <button class="segmented-btn" id="noteModeEndless" type="button">Endless</button>
+                                </div>
+                            </div>
+                            <div class="drill-option">
+                                <div class="drill-option-title">Timer</div>
+                                <div class="drill-range">
+                                    <input type="range" min="20" max="120" step="5" id="noteTimerRange">
+                                    <span class="drill-tag" id="noteTimerValue">60s</span>
+                                </div>
+                            </div>
+                            <div class="drill-option">
+                                <div class="drill-option-title">Clefs</div>
+                                <div class="segmented-control">
+                                    <button class="segmented-btn active" id="noteClefTreble" type="button">Treble</button>
+                                    <button class="segmented-btn active" id="noteClefBass" type="button">Bass</button>
+                                </div>
+                            </div>
+                            <div class="drill-option">
+                                <div class="drill-option-title">Range</div>
+                                <div class="drill-toggle-row">
+                                    <span>Include ledger notes</span>
+                                    <div class="toggle-switch active" id="noteLedgerToggle"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="drill-panel-summary" id="noteDrillDetail">Practice both clefs with extended range notes and a 60s countdown.</p>
+                    </div>
+
                     <div class="stats-row">
                         <div class="stat-card">
                             <div class="stat-value" id="noteScore">0</div>
@@ -1478,6 +1624,30 @@
             <!-- Quiz Keys -->
             <section id="quiz-keys" class="view-section">
                 <div class="quiz-container">
+                    <div class="drill-panel">
+                        <div class="drill-panel-header">
+                            <span>Key Drill Options</span>
+                            <span class="drill-tag" id="keyDrillSummary">Sharps + Flats · ≤ 5 accidentals</span>
+                        </div>
+                        <div class="drill-options">
+                            <div class="drill-option">
+                                <div class="drill-option-title">Key Types</div>
+                                <div class="segmented-control">
+                                    <button class="segmented-btn active" id="keyIncludeSharps" type="button">Sharps</button>
+                                    <button class="segmented-btn active" id="keyIncludeFlats" type="button">Flats</button>
+                                </div>
+                            </div>
+                            <div class="drill-option">
+                                <div class="drill-option-title">Max Accidentals</div>
+                                <div class="drill-range">
+                                    <input type="range" min="0" max="7" step="1" id="keyMaxAccidentals">
+                                    <span class="drill-tag" id="keyAccidentalsValue">5</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="drill-panel-summary" id="keyDrillDetail">Mix sharp and flat keys up to five accidentals for balanced practice.</p>
+                    </div>
+
                     <div class="stats-row">
                         <div class="stat-card">
                             <div class="stat-value" id="keyScore">0</div>
@@ -1700,7 +1870,18 @@
                     sound: true,
                     noteSound: true,
                     hints: true,
-                    weakFocus: false
+                    weakFocus: false,
+                    noteDrill: {
+                        timed: true,
+                        duration: 60,
+                        clefs: ['treble', 'bass'],
+                        includeLedger: true
+                    },
+                    keyDrill: {
+                        includeSharps: true,
+                        includeFlats: true,
+                        maxAccidentals: 5
+                    }
                 }
             },
 
@@ -1814,6 +1995,7 @@
                 this.loadProgress();
                 this.loadSettings();
                 this.setupNavigation();
+                this.initDrillControls();
                 this.renderLearnStaffs();
                 this.renderNoteInputs();
                 this.renderKeyInputs();
@@ -1869,12 +2051,212 @@
                         el.classList.toggle('active', this.state.settings[key]);
                     }
                 }
+                this.updateDrillUI();
             },
 
             toggleSetting(key) {
                 this.state.settings[key] = !this.state.settings[key];
                 this.saveSettings();
                 this.updateSettingsUI();
+            },
+
+            // --- DRILL CONTROLS ---
+            initDrillControls() {
+                const noteModeTimed = document.getElementById('noteModeTimed');
+                const noteModeEndless = document.getElementById('noteModeEndless');
+                const noteTimerRange = document.getElementById('noteTimerRange');
+                const noteClefTreble = document.getElementById('noteClefTreble');
+                const noteClefBass = document.getElementById('noteClefBass');
+                const noteLedgerToggle = document.getElementById('noteLedgerToggle');
+
+                if (noteModeTimed) {
+                    noteModeTimed.addEventListener('click', () => this.setNoteDrillMode(true));
+                }
+                if (noteModeEndless) {
+                    noteModeEndless.addEventListener('click', () => this.setNoteDrillMode(false));
+                }
+                if (noteTimerRange) {
+                    noteTimerRange.addEventListener('input', (e) => {
+                        const value = parseInt(e.target.value, 10);
+                        this.state.settings.noteDrill.duration = value;
+                        this.saveSettings();
+                        this.updateDrillUI();
+                    });
+                }
+                if (noteClefTreble) {
+                    noteClefTreble.addEventListener('click', () => this.toggleNoteClef('treble'));
+                }
+                if (noteClefBass) {
+                    noteClefBass.addEventListener('click', () => this.toggleNoteClef('bass'));
+                }
+                if (noteLedgerToggle) {
+                    noteLedgerToggle.addEventListener('click', () => {
+                        this.state.settings.noteDrill.includeLedger = !this.state.settings.noteDrill.includeLedger;
+                        this.saveSettings();
+                        this.updateDrillUI();
+                    });
+                }
+
+                const keyIncludeSharps = document.getElementById('keyIncludeSharps');
+                const keyIncludeFlats = document.getElementById('keyIncludeFlats');
+                const keyMaxAccidentals = document.getElementById('keyMaxAccidentals');
+
+                if (keyIncludeSharps) {
+                    keyIncludeSharps.addEventListener('click', () => this.toggleKeyType('sharps'));
+                }
+                if (keyIncludeFlats) {
+                    keyIncludeFlats.addEventListener('click', () => this.toggleKeyType('flats'));
+                }
+                if (keyMaxAccidentals) {
+                    keyMaxAccidentals.addEventListener('input', (e) => {
+                        this.state.settings.keyDrill.maxAccidentals = parseInt(e.target.value, 10);
+                        this.saveSettings();
+                        this.updateDrillUI();
+                    });
+                }
+            },
+
+            setNoteDrillMode(isTimed) {
+                this.state.settings.noteDrill.timed = isTimed;
+                this.saveSettings();
+                this.updateDrillUI();
+            },
+
+            toggleNoteClef(clef) {
+                const clefs = this.state.settings.noteDrill.clefs;
+                const idx = clefs.indexOf(clef);
+                if (idx >= 0) {
+                    clefs.splice(idx, 1);
+                } else {
+                    clefs.push(clef);
+                }
+                if (clefs.length === 0) {
+                    clefs.push(clef);
+                }
+                this.saveSettings();
+                this.updateDrillUI();
+            },
+
+            toggleKeyType(type) {
+                if (type === 'sharps') {
+                    this.state.settings.keyDrill.includeSharps = !this.state.settings.keyDrill.includeSharps;
+                } else {
+                    this.state.settings.keyDrill.includeFlats = !this.state.settings.keyDrill.includeFlats;
+                }
+                if (!this.state.settings.keyDrill.includeSharps && !this.state.settings.keyDrill.includeFlats) {
+                    this.state.settings.keyDrill.includeSharps = true;
+                }
+                this.saveSettings();
+                this.updateDrillUI();
+            },
+
+            updateDrillUI() {
+                const noteSettings = this.state.settings.noteDrill;
+                const keySettings = this.state.settings.keyDrill;
+
+                if (!keySettings.includeSharps && !keySettings.includeFlats) {
+                    keySettings.includeSharps = true;
+                }
+
+                const noteModeTimed = document.getElementById('noteModeTimed');
+                const noteModeEndless = document.getElementById('noteModeEndless');
+                const noteTimerRange = document.getElementById('noteTimerRange');
+                const noteTimerValue = document.getElementById('noteTimerValue');
+                const noteClefTreble = document.getElementById('noteClefTreble');
+                const noteClefBass = document.getElementById('noteClefBass');
+                const noteLedgerToggle = document.getElementById('noteLedgerToggle');
+
+                if (noteModeTimed && noteModeEndless) {
+                    noteModeTimed.classList.toggle('active', noteSettings.timed);
+                    noteModeEndless.classList.toggle('active', !noteSettings.timed);
+                }
+                if (noteTimerRange && noteTimerValue) {
+                    noteTimerRange.value = noteSettings.duration;
+                    noteTimerRange.disabled = !noteSettings.timed;
+                    noteTimerValue.textContent = `${noteSettings.duration}s`;
+                }
+                if (noteClefTreble) {
+                    noteClefTreble.classList.toggle('active', noteSettings.clefs.includes('treble'));
+                }
+                if (noteClefBass) {
+                    noteClefBass.classList.toggle('active', noteSettings.clefs.includes('bass'));
+                }
+                if (noteLedgerToggle) {
+                    noteLedgerToggle.classList.toggle('active', noteSettings.includeLedger);
+                }
+
+                const noteTimerDisplay = document.getElementById('noteTimer');
+                if (noteTimerDisplay && !this.state.quiz.active) {
+                    noteTimerDisplay.textContent = this.getNoteTimerDisplay();
+                }
+
+                const noteControlsDisabled = this.state.quiz.active && this.state.quiz.type === 'notes';
+                [noteModeTimed, noteModeEndless, noteTimerRange, noteClefTreble, noteClefBass].forEach(control => {
+                    if (control) control.disabled = noteControlsDisabled;
+                });
+                if (noteLedgerToggle) {
+                    noteLedgerToggle.style.pointerEvents = noteControlsDisabled ? 'none' : 'auto';
+                    noteLedgerToggle.style.opacity = noteControlsDisabled ? '0.5' : '1';
+                }
+
+                const keyIncludeSharps = document.getElementById('keyIncludeSharps');
+                const keyIncludeFlats = document.getElementById('keyIncludeFlats');
+                const keyMaxAccidentals = document.getElementById('keyMaxAccidentals');
+                const keyAccidentalsValue = document.getElementById('keyAccidentalsValue');
+
+                if (keyIncludeSharps) {
+                    keyIncludeSharps.classList.toggle('active', keySettings.includeSharps);
+                }
+                if (keyIncludeFlats) {
+                    keyIncludeFlats.classList.toggle('active', keySettings.includeFlats);
+                }
+                if (keyMaxAccidentals && keyAccidentalsValue) {
+                    keyMaxAccidentals.value = keySettings.maxAccidentals;
+                    keyAccidentalsValue.textContent = `${keySettings.maxAccidentals}`;
+                }
+
+                const keyControlsDisabled = this.state.quiz.active && this.state.quiz.type === 'keys';
+                [keyIncludeSharps, keyIncludeFlats, keyMaxAccidentals].forEach(control => {
+                    if (control) control.disabled = keyControlsDisabled;
+                });
+
+                this.updateNoteDrillSummary();
+                this.updateKeyDrillSummary();
+            },
+
+            updateNoteDrillSummary() {
+                const { timed, duration, clefs, includeLedger } = this.state.settings.noteDrill;
+                const summary = [];
+                summary.push(timed ? `Timed ${duration}s` : 'Endless');
+                summary.push(clefs.length === 2 ? 'Treble + Bass' : clefs[0] === 'treble' ? 'Treble' : 'Bass');
+                summary.push(includeLedger ? 'Ledger' : 'Staff');
+
+                const summaryEl = document.getElementById('noteDrillSummary');
+                if (summaryEl) summaryEl.textContent = summary.join(' · ');
+
+                const detailEl = document.getElementById('noteDrillDetail');
+                if (detailEl) {
+                    const clefText = clefs.length === 2 ? 'both clefs' : `${clefs[0]} clef`;
+                    const rangeText = includeLedger ? 'extended range' : 'staff-only range';
+                    const modeText = timed ? `${duration}s countdown` : 'endless mode';
+                    detailEl.textContent = `Practice ${clefText} with a ${rangeText} and ${modeText}.`;
+                }
+            },
+
+            updateKeyDrillSummary() {
+                const { includeSharps, includeFlats, maxAccidentals } = this.state.settings.keyDrill;
+                const types = [];
+                if (includeSharps) types.push('Sharps');
+                if (includeFlats) types.push('Flats');
+                if (types.length === 0) types.push('Sharps');
+
+                const summaryEl = document.getElementById('keyDrillSummary');
+                if (summaryEl) summaryEl.textContent = `${types.join(' + ')} · ≤ ${maxAccidentals} accidentals`;
+
+                const detailEl = document.getElementById('keyDrillDetail');
+                if (detailEl) {
+                    detailEl.textContent = `Focus on ${types.join(' and ').toLowerCase()} keys with up to ${maxAccidentals} accidentals.`;
+                }
             },
 
             resetProgress() {
@@ -2032,8 +2414,7 @@
 
                 // Update timer display for notes quiz
                 if (quizType === 'notes') {
-                    const settings = this.difficultySettings[difficulty];
-                    document.getElementById('noteTimer').textContent = settings.time;
+                    document.getElementById('noteTimer').textContent = this.getNoteTimerDisplay();
                 }
             },
 
@@ -2312,6 +2693,22 @@
             },
 
             // --- QUIZ: NOTES ---
+            getNoteRangeForClef(clef) {
+                const difficulty = this.difficultySettings[this.state.quiz.difficulty];
+                if (this.state.settings.noteDrill.includeLedger) {
+                    return difficulty.range;
+                }
+                const staffRanges = {
+                    treble: [35, 70],
+                    bass: [35, 75]
+                };
+                return staffRanges[clef] || difficulty.range;
+            },
+
+            getNoteTimerDisplay() {
+                return this.state.settings.noteDrill.timed ? `${this.state.settings.noteDrill.duration}` : '∞';
+            },
+
             renderNoteInputs() {
                 const grid = document.getElementById('noteInputGrid');
                 const notes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -2335,15 +2732,19 @@
                 if (this.state.quiz.active) return;
 
                 const settings = this.difficultySettings[this.state.quiz.difficulty];
+                const noteSettings = this.state.settings.noteDrill;
+                const selectedClefs = noteSettings.clefs.length ? noteSettings.clefs : settings.clefs;
 
                 this.state.quiz.active = true;
                 this.state.quiz.type = 'notes';
                 this.state.quiz.score = 0;
                 this.state.quiz.streak = 0;
-                this.state.quiz.timer = settings.time;
+                this.state.quiz.timer = noteSettings.timed ? noteSettings.duration : null;
+                this.state.quiz.clefs = selectedClefs;
                 this.state.quiz.hintUsed = false;
 
                 this.updateNoteStats();
+                this.updateDrillUI();
 
                 document.getElementById('startNoteQuizBtn').style.display = 'none';
                 document.getElementById('noteDifficulty').style.display = 'none';
@@ -2355,13 +2756,15 @@
                     document.getElementById('noteHintBtn').disabled = false;
                 }
 
-                this.state.quiz.timerInt = setInterval(() => {
-                    this.state.quiz.timer--;
-                    this.updateNoteStats();
-                    if (this.state.quiz.timer <= 0) {
-                        this.endNoteQuiz();
-                    }
-                }, 1000);
+                if (noteSettings.timed) {
+                    this.state.quiz.timerInt = setInterval(() => {
+                        this.state.quiz.timer--;
+                        this.updateNoteStats();
+                        if (this.state.quiz.timer <= 0) {
+                            this.endNoteQuiz();
+                        }
+                    }, 1000);
+                }
 
                 this.nextNoteQuestion();
             },
@@ -2370,15 +2773,16 @@
                 if (!this.state.quiz.active) return;
 
                 const settings = this.difficultySettings[this.state.quiz.difficulty];
-                const clefs = settings.clefs;
+                const clefs = this.state.quiz.clefs || settings.clefs;
                 const clef = clefs[Math.floor(Math.random() * clefs.length)];
                 const posMap = clef === 'treble' ? this.treblePositions : this.bassPositions;
                 const keys = Object.keys(posMap);
+                const range = this.getNoteRangeForClef(clef);
 
                 // Filter by difficulty range
                 let filteredKeys = keys.filter(k => {
                     const y = posMap[k];
-                    return y >= settings.range[0] && y <= settings.range[1];
+                    return y >= range[0] && y <= range[1];
                 });
 
                 // If weak focus is enabled, prioritize weak notes
@@ -2516,10 +2920,30 @@
             updateNoteStats() {
                 document.getElementById('noteScore').textContent = this.state.quiz.score;
                 document.getElementById('noteStreak').textContent = this.state.quiz.streak;
-                document.getElementById('noteTimer').textContent = this.state.quiz.timer;
+                const timerDisplay = this.state.settings.noteDrill.timed
+                    ? this.state.quiz.timer
+                    : '∞';
+                document.getElementById('noteTimer').textContent = timerDisplay;
             },
 
             // --- QUIZ: KEYS ---
+            getFilteredKeySignatures() {
+                const { includeSharps, includeFlats, maxAccidentals } = this.state.settings.keyDrill;
+                return this.keySignatures.filter(key => {
+                    const isSharpKey = key.sharps > 0;
+                    const isFlatKey = key.flats > 0;
+                    const isNeutral = key.sharps === 0 && key.flats === 0;
+
+                    if (!includeSharps && isSharpKey) return false;
+                    if (!includeFlats && isFlatKey) return false;
+                    if (maxAccidentals !== null && (key.sharps > maxAccidentals || key.flats > maxAccidentals)) {
+                        return false;
+                    }
+                    if (isNeutral) return true;
+                    return true;
+                });
+            },
+
             renderKeyInputs() {
                 const grid = document.getElementById('keyInputGrid');
                 const keys = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'B♭', 'E♭', 'A♭'];
@@ -2549,6 +2973,7 @@
                 this.state.quiz.total = 0;
                 
                 this.updateKeyStats();
+                this.updateDrillUI();
                 document.getElementById('startKeyQuizBtn').style.display = 'none';
                 document.getElementById('keyInputGrid').style.opacity = "1";
                 document.getElementById('keyInputGrid').style.pointerEvents = "auto";
@@ -2559,8 +2984,13 @@
             nextKeyQuestion() {
                 if (!this.state.quiz.active) return;
 
-                const randIndex = Math.floor(Math.random() * this.keySignatures.length);
-                const key = this.keySignatures[randIndex];
+                const availableKeys = this.getFilteredKeySignatures();
+                if (availableKeys.length === 0) {
+                    this.showToast('No keys match the current filters.', 'error');
+                    availableKeys.push(this.keySignatures[0]);
+                }
+                const randIndex = Math.floor(Math.random() * availableKeys.length);
+                const key = availableKeys[randIndex];
                 
                 this.state.quiz.currentQuestion = { 
                     name: key.name,
@@ -2648,6 +3078,7 @@
                 
                 document.getElementById('startNoteQuizBtn').style.display = 'block';
                 document.getElementById('startKeyQuizBtn').style.display = 'block';
+                this.updateDrillUI();
             },
 
             showToast(msg, type) {
